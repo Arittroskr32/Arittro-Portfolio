@@ -1,5 +1,23 @@
 [
   {
+    "id": 5,
+    "cve_id": "CVE-2026-145349",
+    "title": "pldebugger < 1.11 – Missing Authorization on Debug-Session Attach (SQL Execution)",
+    "product": "pldebugger (PostgreSQL PL/pgSQL debugger)",
+    "vulnerability_type": "Missing Authorization",
+    "cwe": "CWE-862",
+    "cvss_version": "4.0",
+    "cvss_score": 7.7,
+    "severity": "High",
+    "cna": "EnterpriseDB",
+    "published_date": "2026-12-08",
+    "advisory_url": "https://www.enterprisedb.com/docs/security/advisories/cve2026145349/",
+    "cve_url": "https://www.cve.org/CVERecord?id=CVE-2026-145349",
+    "description": "pldbg_attach_to_port() did not check that the caller was allowed to attach to another user's debug session, so a low-privileged user could hijack a session and execute SQL as a superuser. Fixed in pldebugger 1.11.",
+    "image_url": "/uploads/cve-2026-145349.png",
+    "created_at": "2026-12-17T00:00:00.000Z"
+  },
+  {
     "id": 4,
     "cve_id": "CVE-2026-136173",
     "title": "Vaadin Icon 24.2 – 25.3 – Cross-Site Scripting via SVG loaded through src",
