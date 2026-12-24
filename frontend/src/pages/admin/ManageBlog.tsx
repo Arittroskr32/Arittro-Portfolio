@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { blogService, BlogPost } from '../../services/blogService';
+import { markdownToText } from '../../services/markdown';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -126,10 +127,9 @@ const ManageBlog: React.FC = () => {
                       </Button>
                     </div>
                   </div>
-                  <div 
-                    className="text-gray-400 text-sm line-clamp-2 max-w-full overflow-hidden"
-                    dangerouslySetInnerHTML={{ __html: blog.content }}
-                  />
+                  <p className="text-gray-400 text-sm line-clamp-2 max-w-full overflow-hidden">
+                    {markdownToText(blog.content)}
+                  </p>
                   <p className="text-xs text-slate-500 mt-2">
                     {new Date(blog.created_at).toLocaleDateString()}
                   </p>

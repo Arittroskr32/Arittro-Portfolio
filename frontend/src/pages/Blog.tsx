@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { blogService, BlogPost } from '../services/blogService';
+import { markdownToText } from '../services/markdown';
 import { Search, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -46,8 +47,8 @@ export function Blog() {
   });
 
   const getExcerpt = (content: string) => {
-    const text = content.replace(/<[^>]*>/g, ''); // Remove HTML tags
-    return text.length > 200 ? text.substring(0, 200) + '...' : text;
+    const text = markdownToText(content);
+    return text.length > 200 ? text.substring(0, 200).replace(/\s+\S*$/, '') + '...' : text;
   };
 
   return (
