@@ -1,3 +1,4 @@
+import typography from '@tailwindcss/typography'
 
 /** @type {import('tailwindcss').Config} */
 export default {  content: [
@@ -34,5 +35,6 @@ export default {  content: [
       }
     },
   },
-  plugins: [],
+  // Named "markdown" so it styles blog posts only, not the older "prose" wrappers.
+  plugins: [typography({ className: 'markdown' })],
 }

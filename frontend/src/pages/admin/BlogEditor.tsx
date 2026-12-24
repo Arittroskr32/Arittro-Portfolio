@@ -4,7 +4,29 @@ import { ArrowLeft, Image as ImageIcon, X } from 'lucide-react';
 import { blogService } from '../../services/blogService';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { Markdown } from '../../components/ui/Markdown';
 import { Textarea } from '../../components/ui/Textarea';
+
+interface Format {
+  label: string;
+  open: string;
+  close: string;
+  placeholder: string;
+  block?: boolean;
+  perLine?: boolean;
+}
+
+const FORMATS: Record<string, Format> = {
+  bold: { label: 'Bold', open: '**', close: '**', placeholder: 'bold text' },
+  italic: { label: 'Italic', open: '*', close: '*', placeholder: 'italic text' },
+  link: { label: 'Link', open: '[', close: '](https://)', placeholder: 'link text' },
+  inlineCode: { label: 'Inline code', open: '`', close: '`', placeholder: 'code' },
+  code: { label: 'Code block', open: '```\n', close: '\n```', placeholder: 'your code here', block: true },
+  h2: { label: 'H2', open: '## ', close: '', placeholder: 'Heading', block: true },
+  h3: { label: 'H3', open: '### ', close: '', placeholder: 'Subheading', block: true },
+  list: { label: 'List', open: '- ', close: '', placeholder: 'list item', block: true, perLine: true },
+  quote: { label: 'Quote', open: '> ', close: '', placeholder: 'quote', block: true, perLine: true },
+};
 
 export const BlogEditor: React.FC = () => {
   const { id } = useParams();
@@ -18,6 +40,7 @@ export const BlogEditor: React.FC = () => {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [deleteImage, setDeleteImage] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
@@ -31,13 +54,11 @@ export const BlogEditor: React.FC = () => {
   const loadBlog = async () => {
     try {
       const blog = await blogService.getById(id!);
-      // Strip all <br> tag variations (including <br>, <br/>, <br />) and convert to newlines
-      const contentForEditing = blog.content.replace(/<br\s*\/?>/gi, '\n');
       setFormData({
         title: blog.title,
         category: blog.category,
         tags: blog.tags || '',
-        content: contentForEditing
+        content: blog.content
       });
       const VITE_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888/api';
       const BACKEND_URL = String(VITE_API_URL).replace(/\/api\/?$/i, '');
@@ -78,93 +99,26 @@ export const BlogEditor: React.FC = () => {
     }
   };
 
-  const insertHTMLTag = (tag: string) => {
+  const insertMarkdown = (kind: string) => {
     const textarea = contentRef.current;
     if (!textarea) return;
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = textarea.value.substring(start, end);
-    const beforeText = textarea.value.substring(0, start);
-    const afterText = textarea.value.substring(end);
+    const { selectionStart: start, selectionEnd: end, value } = textarea;
+    const format = FORMATS[kind];
+    const selected = value.substring(start, end) || format.placeholder;
+    // Headings, lists, quotes and code blocks must start on their own line.
+    const lead = format.block && start > 0 && value[start - 1] !== '\n' ? '\n\n' : '';
+    const body = format.perLine
+      ? selected.split('\n').map((line) => format.open + line).join('\n')
+      : format.open + selected + format.close;
 
-    let newText = '';
-    let openTag = '';
-    let closeTag = '';
+    setFormData({ ...formData, content: value.substring(0, start) + lead + body + value.substring(end) });
 
-    switch (tag) {
-      case 'bold':
-        openTag = '<b>';
-        closeTag = '</b>';
-        break;
-      case 'italic':
-        openTag = '<i>';
-        closeTag = '</i>';
-        break;
-      case 'underline':
-        openTag = '<u>';
-        closeTag = '</u>';
-        break;
-      case 'link':
-        openTag = '<a href="url">';
-        closeTag = '</a>';
-        break;
-      case 'code':
-        openTag = '<pre><code class="language-javascript">\n';
-        closeTag = '\n</code></pre>';
-        break;
-      case 'h2':
-        openTag = '<h2>';
-        closeTag = '</h2>';
-        break;
-      case 'h3':
-        openTag = '<h3>';
-        closeTag = '</h3>';
-        break;
-      case 'p':
-        openTag = '<p>';
-        closeTag = '</p>';
-        break;
-      default:
-        return;
-    }
-
-    // Check if selected text already has the tag (toggle functionality)
-    const hasOpenTag = selectedText.startsWith(openTag);
-    const hasCloseTag = selectedText.endsWith(closeTag);
-    
-    if (hasOpenTag && hasCloseTag) {
-      // Remove the tags
-      newText = beforeText + selectedText.substring(openTag.length, selectedText.length - closeTag.length) + afterText;
-    } else {
-      // Add the tags
-      newText = beforeText + openTag + (selectedText || getPlaceholderText(tag)) + closeTag + afterText;
-    }
-
-    setFormData({ ...formData, content: newText });
-    
-    // Set cursor position after the inserted tag
     setTimeout(() => {
-      if (textarea) {
-        const newCursorPos = start + openTag.length + (selectedText ? selectedText.length : getPlaceholderText(tag).length);
-        textarea.focus();
-        textarea.setSelectionRange(newCursorPos, newCursorPos);
-      }
+      textarea.focus();
+      const cursor = start + lead.length + body.length;
+      textarea.setSelectionRange(cursor, cursor);
     }, 0);
-  };
-
-  const getPlaceholderText = (tag: string): string => {
-    switch (tag) {
-      case 'bold': return 'bold text';
-      case 'italic': return 'italic text';
-      case 'underline': return 'underlined text';
-      case 'link': return 'link text';
-      case 'code': return '// your code here';
-      case 'h2': return 'Heading 2';
-      case 'h3': return 'Heading 3';
-      case 'p': return 'paragraph text';
-      default: return 'text';
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -176,9 +130,7 @@ export const BlogEditor: React.FC = () => {
       formDataToSend.append('title', formData.title);
       formDataToSend.append('category', formData.category);
       formDataToSend.append('tags', formData.tags);
-      // Strip all existing <br> tags (including <br>, <br/>, <br />) first, then convert newlines to <br>
-      const contentWithBreaks = formData.content.replace(/<br\s*\/?>/gi, '\n').replace(/\n/g, '<br>');
-      formDataToSend.append('content', contentWithBreaks);
+      formDataToSend.append('content', formData.content);
       
       if (imageFile) {
         formDataToSend.append('image', imageFile);
@@ -310,36 +262,25 @@ export const BlogEditor: React.FC = () => {
           {/* Content Editor */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Content * (HTML Supported)
+              Content * (Markdown)
             </label>
             
-            {/* HTML Tag Buttons */}
             <div className="mb-3 flex flex-wrap gap-2 p-3 bg-navy-800 rounded-lg border border-navy-700">
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('bold')}>
-                <b>B</b>
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('italic')}>
-                <i>I</i>
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('underline')}>
-                <u>U</u>
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('link')}>
-                Link
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('code')}>
-                Code
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('h2')}>
-                H2
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('h3')}>
-                H3
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => insertHTMLTag('p')}>
-                P
+              {Object.entries(FORMATS).map(([kind, format]) => (
+                <Button key={kind} type="button" size="sm" variant="outline" onClick={() => insertMarkdown(kind)}>
+                  {format.label}
+                </Button>
+              ))}
+              <Button type="button" size="sm" className="ml-auto" onClick={() => setPreview(!preview)}>
+                {preview ? 'Edit' : 'Preview'}
               </Button>
             </div>
+
+            {preview && (
+              <div className="p-6 rounded-lg border border-navy-700">
+                <Markdown>{formData.content}</Markdown>
+              </div>
+            )}
 
             {/* Content Textarea */}
             <Textarea
@@ -348,13 +289,13 @@ export const BlogEditor: React.FC = () => {
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
               required
               rows={35}
-              placeholder="Write your blog content here. Line breaks will be preserved."
-              className="font-mono text-sm"
+              placeholder="Write your post in Markdown. Leave a blank line between paragraphs."
+              className={`font-mono text-sm ${preview ? 'hidden' : ''}`}
               style={{ whiteSpace: 'pre-wrap' }}
             />
             
             <p className="text-xs text-slate-500 mt-2">
-              Supported tags: &lt;b&gt;, &lt;i&gt;, &lt;u&gt;, &lt;a&gt;, &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;pre&gt;&lt;code&gt;
+              Markdown with tables and task lists, like on GitHub. HTML tags are not rendered.
             </p>
           </div>
 

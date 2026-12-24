@@ -12,6 +12,7 @@ const makeFullUrl = (p?: string | null) => {
 };
 import { ArrowLeft, Calendar, Tag } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { Markdown } from '../components/ui/Markdown';
 
 export function BlogPost() {
   const { id } = useParams();
@@ -101,23 +102,7 @@ export function BlogPost() {
           </div>
         )}
 
-        {/* Content with styled code blocks */}
-        <div 
-          className="prose prose-invert prose-lg max-w-none 
-            prose-headings:text-warm-50 
-            prose-a:text-cyan-400 prose-a:font-medium prose-a:underline prose-a:decoration-cyan-500/50 prose-a:underline-offset-4
-            hover:prose-a:text-cyan-300 hover:prose-a:decoration-cyan-400
-            prose-a:transition-all prose-a:duration-200
-            prose-p:text-slate-300 prose-p:leading-relaxed
-            prose-strong:text-warm-50 prose-strong:font-semibold
-            prose-code:text-electric-400 prose-code:bg-navy-900 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono
-            prose-pre:bg-navy-950 prose-pre:border prose-pre:border-navy-800 prose-pre:rounded-lg prose-pre:p-4 prose-pre:overflow-x-auto prose-pre:shadow-lg
-            prose-pre:max-w-full [&_pre]:!bg-navy-950 [&_pre]:!border-navy-800
-            prose-li:text-slate-300
-            prose-ul:text-slate-300
-            prose-ol:text-slate-300"
-          dangerouslySetInnerHTML={{ __html: post.content }}
-        />
+        <Markdown>{post.content}</Markdown>
       </motion.div>
     </article>
   );

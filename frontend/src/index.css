@@ -42,7 +42,7 @@ html {
 }
 
 /* Blog post code blocks styling */
-.prose pre {
+:is(.prose, .markdown) pre {
   position: relative;
   background-color: #020617 !important;
   border: 1px solid #1E293B !important;
@@ -54,7 +54,7 @@ html {
   margin-bottom: 2rem !important;
 }
 
-.prose pre code {
+:is(.prose, .markdown) pre code {
   background-color: transparent !important;
   padding: 0 !important;
   border-radius: 0 !important;
@@ -67,7 +67,7 @@ html {
   word-break: normal;
 }
 
-.prose code:not(pre code) {
+:is(.prose, .markdown) code:not(pre code) {
   background-color: #0F172A !important;
   color: #38BDF8 !important;
   padding: 0.125rem 0.375rem !important;
@@ -77,12 +77,12 @@ html {
 }
 
 /* Ensure code blocks don't break layout */
-.prose pre {
+:is(.prose, .markdown) pre {
   max-width: 100%;
   width: 100%;
 }
 
-.prose {
+:is(.prose, .markdown) {
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
