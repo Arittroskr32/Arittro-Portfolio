@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '../components/ui/Button';
 import { QuickHighlights } from '../components/home/QuickHighlights';
 import { TechStack } from '../components/home/TechStack';
+import { CvSection } from '../components/home/CvSection';
 import { Card } from '../components/ui/Card';
 import { ArrowRight, Award, Calendar, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -122,6 +123,9 @@ export function Home() {
 
       {/* Quick Stats */}
       <QuickHighlights />
+
+      {/* CV download */}
+      <CvSection />
 
       {/* Featured Projects */}
       <section>

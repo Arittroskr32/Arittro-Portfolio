@@ -8,6 +8,7 @@ and the built-in admin panel edits those files by making commits for you.
 frontend/
   public/data/*.json   ← site content (projects, blog, CTFs, CVEs, skills, profile…)
   public/uploads/      ← images
+  public/cv/           ← CV offered for download (replace the PDF, keep the file name)
   src/                 ← the React app (public site + /admin panel)
 .github/workflows/deploy-pages.yml  ← builds and publishes on every push to main
 ```
