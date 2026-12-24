@@ -8,7 +8,7 @@ const CV_FILE = 'Arittro_Sarkar_CV.pdf';
 const CV_URL = sitePath(`cv/${CV_FILE}`);
 
 // Text on the badge.
-const FRONT = { initials: 'AS', name: 'Arittro Sarkar', lines: ['Junior VAPT Engineer', 'CSE, RUET'] };
+const FRONT = { photo: sitePath('cv/arittro-sarkar.jpg'), name: 'Arittro Sarkar', lines: ['Junior VAPT Engineer', 'CSE, RUET'] };
 const BACK = {
   handle: 'Devil@32',
   lines: [
@@ -115,12 +115,10 @@ function Badge() {
       }} className={`block h-[290px] w-[210px] cursor-[inherit] rounded-2xl [perspective:900px] ${FOCUS_RING}`}>
           <span className={`relative block h-full w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none ${flipped ? '[transform:rotateY(180deg)]' : ''}`}>
             <span className={`${FACE} items-center bg-warm-50 text-center text-navy-900`}>
-              <span className="mb-3.5 grid h-[92px] w-[92px] place-items-center rounded-full bg-electric-600 text-4xl font-extrabold text-white">
-                {FRONT.initials}
-              </span>
+              <img src={FRONT.photo} alt="" width={120} height={120} draggable={false} className="mb-3 h-[120px] w-[120px] rounded-full object-cover ring-4 ring-electric-500" />
               <span className="mb-1 text-xl font-bold leading-tight">{FRONT.name}</span>
               {FRONT.lines.map(line => <span key={line} className="text-[13px] leading-relaxed text-slate-600">{line}</span>)}
-              <span className="mt-5 h-7 w-32 bg-[repeating-linear-gradient(90deg,#0A1628_0_2px,transparent_2px_5px,#0A1628_5px_9px,transparent_9px_11px)]" />
+              <span className="mt-4 h-6 w-32 bg-[repeating-linear-gradient(90deg,#0A1628_0_2px,transparent_2px_5px,#0A1628_5px_9px,transparent_9px_11px)]" />
             </span>
             <span className={`${FACE} gap-2.5 border border-electric-500 bg-navy-900 text-left text-sm text-warm-50 [transform:rotateY(180deg)]`}>
               <span className="text-xl font-bold">{BACK.handle}</span>
